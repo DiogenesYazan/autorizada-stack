@@ -10,7 +10,7 @@ A base é `node:26-alpine3.22` porque as imagens oficiais da Evolution e do n8n 
 ## Rotas (porta única 8080)
 - `/` → n8n (5678)
 - `/evolution/` → Evolution API (8081)
-- `/evolution/manager/` → interface da Evolution (**barra no final**)
+- `/manager/` → interface da Evolution (**barra no final**)
 - Persistência em `/data`: `postgres/`, `redis/`, `n8n/`, `instances/` (sessões do WhatsApp)
 
 O nginx reescreve os assets do Manager (`/assets/` → `/evolution/assets/`) via `sub_filter`, porque n8n e Manager usam o mesmo caminho `/assets/` e colidiriam na raiz.
