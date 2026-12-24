@@ -27,10 +27,6 @@ if [ ! -s /data/postgres/PG_VERSION ]; then
 fi
 
 # Sobe Postgres temporário para garantir o banco 'evolution'
-su postgres -c "/usr/libexec/postgresql16/pg_ctl -D /data/postgres -o '-k /run/postgresql' -w start" || true
-su postgres -c "PGPASSWORD='$POSTGRES_PASSWORD' /usr/libexec/postgresql16/psql -U evolution -d postgres -h /run/postgresql -tAc \"SELECT 1 FROM pg_database WHERE datname='evolution'\" | grep -q 1 || PGPASSWORD='$POSTGRES_PASSWORD' /usr/libexec/postgresql16/createdb -h /run/postgresql -U evolution -O evolution evolution" || true
-su postgres -c "/usr/libexec/postgresql16/pg_ctl -D /data/postgres -w stop" || true
-
 export DATABASE_PROVIDER=postgresql
 export DATABASE_CONNECTION_URI="postgresql://evolution:${POSTGRES_PASSWORD}@127.0.0.1:5432/evolution?schema=public"
 export DATABASE_CONNECTION_CLIENT_NAME=evolution_exchange
@@ -40,6 +36,14 @@ export CACHE_REDIS_PREFIX_KEY=evolution
 export CACHE_LOCAL_ENABLED=false
 export SERVER_PORT=8081
 export SERVER_URL=http://localhost:8080
+export DOCKER_ENV=true
+
+su postgres -c "/usr/libexec/postgresql16/pg_ctl -D /data/postgres -o '-k /run/postgresql' -w start"
+su postgres -c "PGPASSWORD='$POSTGRES_PASSWORD' /usr/libexec/postgresql16/psql -U evolution -d postgres -h /run/postgresql -tAc \"SELECT 1 FROM pg_database WHERE datname='evolution'\" | grep -q 1 || PGPASSWORD='$POSTGRES_PASSWORD' /usr/libexec/postgresql16/createdb -h /run/postgresql -U evolution -O evolution evolution" || true
+echo "[stack] rodando migrations da Evolution..."
+(cd /evolution && npm run db:deploy)
+su postgres -c "/usr/libexec/postgresql16/pg_ctl -D /data/postgres -w stop"
+
 
 echo "[stack] subindo supervisor (postgres, redis, evolution, n8n, nginx)..."
 exec supervisord -c /etc/supervisor/supervisord.conf

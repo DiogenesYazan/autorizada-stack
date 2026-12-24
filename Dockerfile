@@ -15,7 +15,7 @@ ENV NODE_ENV=production \
     GENERIC_TIMEZONE=America/Sao_Paulo \
     TZ=America/Sao_Paulo
 
-RUN apk add --no-cache postgresql16 postgresql16-client redis nginx supervisor shadow tzdata ca-certificates openssl
+RUN apk add --no-cache postgresql16 postgresql16-client redis nginx supervisor shadow bash ffmpeg tzdata ca-certificates openssl
 
 COPY --from=n8n /usr/local/lib/node_modules/n8n /usr/local/lib/node_modules/n8n
 RUN ln -s /usr/local/lib/node_modules/n8n/bin/n8n /usr/local/bin/n8n
