@@ -1,6 +1,6 @@
 # autorizada-stack
 
-Stack unica da autorizada chatbot e automação em um container: Postgres + Redis + Evolution API + n8n.
+Stack unica da autorizada em um container: Postgres + Redis + Evolution API + n8n.
 
 ## Rotas
 - Raiz `/` -> n8n

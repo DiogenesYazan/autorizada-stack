@@ -1,11 +1,11 @@
-# Imagem única da stack da autorizada: Postgres + Redis + Evolution + n8n
+# Stack unica: Postgres + Redis + Evolution + n8n (base Alpine/musl,
+# mesma libc das imagens oficiais da Evolution e do n8n)
 FROM evoapicloud/evolution-api:v2.3.7 AS evolution
 FROM n8nio/n8n:latest AS n8n
 
-FROM node:22-bookworm-slim
+FROM node:26-alpine3.22
 
-ENV DEBIAN_FRONTEND=noninteractive \
-    NODE_ENV=production \
+ENV NODE_ENV=production \
     PGDATA=/data/postgres \
     N8N_USER_FOLDER=/data/n8n \
     N8N_PORT=5678 \
@@ -15,9 +15,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     GENERIC_TIMEZONE=America/Sao_Paulo \
     TZ=America/Sao_Paulo
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      postgresql-15 redis-server nginx supervisor curl ca-certificates openssl \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache postgresql16 postgresql16-client redis nginx supervisor shadow tzdata ca-certificates openssl
 
 COPY --from=n8n /usr/local/lib/node_modules/n8n /usr/local/lib/node_modules/n8n
 RUN ln -s /usr/local/lib/node_modules/n8n/bin/n8n /usr/local/bin/n8n
