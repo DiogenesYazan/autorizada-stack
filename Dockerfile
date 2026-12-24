@@ -1,7 +1,7 @@
 # Stack unica: Postgres + Redis + Evolution + n8n (base Alpine/musl,
 # mesma libc das imagens oficiais da Evolution e do n8n)
 FROM evoapicloud/evolution-api:v2.3.7 AS evolution
-FROM n8nio/n8n:latest AS n8n
+FROM n8nio/n8n:3.7.5 AS n8n
 
 FROM node:26-alpine3.22
 
@@ -11,7 +11,8 @@ ENV NODE_ENV=production \
     N8N_PORT=5678 \
     N8N_PROTOCOL=http \
     N8N_HOST=0.0.0.0 \
-    WEBHOOK_URL=http://localhost:8080/ \
+    N8N_WEBHOOK_URL=http://localhost:8080/ \
+    N8N_SECURE_COOKIE=false \
     GENERIC_TIMEZONE=America/Sao_Paulo \
     TZ=America/Sao_Paulo
 
