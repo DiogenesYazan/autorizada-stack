@@ -1,7 +1,6 @@
 # Imagem única da stack da autorizada: Postgres + Redis + Evolution + n8n
-# Pensada para rodar como UM app (ex.: Altare Docker Apps, 1 vaga).
-# Persistência: tudo em /data (pasta de dados do app).
 FROM evoapicloud/evolution-api:v2.3.7 AS evolution
+FROM docker.n8n.io/n8nio/n8n:latest AS n8n
 
 FROM node:22-bookworm-slim
 
@@ -16,15 +15,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
     GENERIC_TIMEZONE=America/Sao_Paulo \
     TZ=America/Sao_Paulo
 
-# Postgres, Redis, nginx (proxy único) e supervisor
 RUN apt-get update && apt-get install -y --no-install-recommends \
       postgresql-15 redis-server nginx supervisor curl ca-certificates openssl \
     && rm -rf /var/lib/apt/lists/*
 
-# n8n
-RUN npm install -g n8n@latest && npm cache clean --force
+COPY --from=n8n /usr/local/lib/node_modules/n8n /usr/local/lib/node_modules/n8n
+RUN ln -s /usr/local/lib/node_modules/n8n/bin/n8n /usr/local/bin/n8n
 
-# Evolution API (copiada da imagem oficial)
 COPY --from=evolution /evolution /evolution
 
 COPY nginx.conf /etc/nginx/nginx.conf
@@ -35,7 +32,6 @@ RUN chmod +x /entrypoint.sh \
     && chown -R postgres:postgres /data/postgres \
     && chown -R redis:redis /data/redis
 
-# Porta única exposta: nginx roteia / -> n8n (5678), /evolution/ -> Evolution (8081)
 EXPOSE 8080
 VOLUME ["/data"]
 ENTRYPOINT ["/entrypoint.sh"]
