@@ -21,4 +21,4 @@ jobs:
           context: .
           push: true
           platforms: linux/amd64
-          tags: ghcr.io/${{ github.repository_owner }}/autorizada-stack:latest
+          tags: ghcr.io/diogenesyazan/autorizada-stack:latest
