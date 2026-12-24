@@ -1,6 +1,6 @@
 # Imagem única da stack da autorizada: Postgres + Redis + Evolution + n8n
 FROM evoapicloud/evolution-api:v2.3.7 AS evolution
-FROM docker.n8n.io/n8nio/n8n:latest AS n8n
+FROM n8nio/n8n:latest AS n8n
 
 FROM node:22-bookworm-slim
 
